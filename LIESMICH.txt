@@ -1,0 +1,53 @@
+Mochi-Installer 0.10.0 - Installer-Seite und Mochi-App
+====================================================
+
+Inhalt
+- index.html, vendor/, fonts/, medien/: Installer-Seite (ESP Web Tools)
+- app/: die Mochi-App (verbindet sich per Bluetooth mit Mochi)
+- firmware/: fertige Firmware 0.10.0 fuer ESP32 mit 4 MB Flash
+    mochi-komplett.bin = alles in einer Datei (kommt an Adresse 0x0)
+    mochi.bin          = nur die Firmware (fuer Updates ueber die Mochi-App)
+- ausprobieren.html, vorschau.html: Geraet und App im Browser ausprobieren (ohne Hardware)
+- LIZENZEN.txt: Lizenzhinweise (muessen mitgeliefert werden)
+
+1) Seite am Computer starten (Chrome oder Edge)
+   In diesem Ordner ein Terminal oeffnen und eingeben:
+      py -m http.server 8000 --bind 127.0.0.1          (Windows)
+      python3 -m http.server 8000 --bind 127.0.0.1     (macOS/Linux)
+   "--bind 127.0.0.1" = nur dein eigener Computer sieht die Seite.
+   Das Terminal offen lassen. Beenden mit Strg+C.
+   Per Doppelklick auf index.html geht es nicht: Browser erlauben USB und Bluetooth
+   nur ueber eine Webadresse (https oder localhost).
+
+2) Auf den ESP32 spielen
+   Im Browser http://localhost:8000 oeffnen, ESP32 per USB anschliessen,
+   "Jetzt installieren" klicken. Vorher andere Programme schliessen, die den
+   USB-Anschluss benutzen (z. B. Arduino IDE, serieller Monitor).
+
+3) Einrichten (per Bluetooth, kein WLAN noetig)
+   Mochi zeigt "Hallo! Richte mich ein" und seinen Namen (z. B. Mochi-7F3A).
+   Im Browser http://localhost:8000/app/ oeffnen, "Verbinden" klicken, Mochi waehlen,
+   "Koppeln" klicken und den Code am Display mit dem Haken bestaetigen.
+   Dann Name und Tagesziel waehlen - fertig. Die Uhr stellt sich dabei automatisch.
+
+Handy: Der Browser erlaubt Bluetooth nur ueber https. Fuers Handy muss dieser Ordner also
+auf einer https-Webseite liegen (z. B. GitHub Pages, siehe Mochi/docs/ENTWICKLER.md).
+Android: Chrome. iPhone/iPad: die kostenlose App "Bluefy - Web BLE Browser".
+
+Ohne Browser aufspielen (Kommandozeile):
+      pip install esptool
+      python -m esptool --chip esp32 write_flash 0x0 firmware/mochi-komplett.bin
+
+Schon eingerichtetes Geraet aktualisieren: In der Mochi-App unter System -> Firmware-Update
+die Datei firmware/mochi.bin waehlen. Die Daten bleiben erhalten.
+Von Version 0.9 (WLAN) auf 0.10.0 (Bluetooth): am einfachsten noch einmal per USB ueber die
+Installer-Seite aufspielen und im Fenster NICHT "Erase device" waehlen - dann bleiben Name,
+Lernstand und Premium erhalten. Danach die neue App oeffnen (Schritt 3), "Verbinden" und einmal
+"Koppeln" - fertig. Mochi wie neu einrichten? Dann "Erase device" waehlen (loescht alles,
+auch Premium) oder in der App System -> Werkseinstellungen (Premium bleibt).
+
+Veroeffentlichen: Den ganzen Ordner bei einem Webhoster mit https hochladen (oder GitHub Pages).
+Vorher Impressum und Datenschutzerklaerung ergaenzen (siehe Mochi/docs/RECHT-UND-PFLICHTEN.md).
+
+Stand: mit ESP-IDF 5.3.2 gebaut und im ESP32-Emulator getestet. Auf echter Hardware noch nicht
+getestet (Display, Touch, echter Bluetooth-Funk) - Checkliste in Mochi/docs/ENTWICKLER.md, Abschnitt 4.
